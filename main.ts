@@ -14,6 +14,15 @@ import { join } from "node:path";
 const LINE =
   "I'm out of the office feeding ducks and ignoring emails — in that order. Back Monday, slightly more human.";
 
+// The gate the bounty seals: 1 to 120 characters of UTF-8 text,
+// counted the way the sealed scorer counts them (the em dash is
+// one character, not three bytes). Fail fast instead of shipping
+// a line the gate would refuse.
+const MAX_CHARS = 120;
+if (LINE.length < 1 || LINE.length > MAX_CHARS) {
+  throw new Error(`entry is ${LINE.length} characters, must be 1-${MAX_CHARS}`);
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
